@@ -1,0 +1,34 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Discord MCP server on AWS Lambda
+
+Parameters:
+  DiscordBotToken:
+    Type: String
+    NoEcho: true
+    MinLength: 1
+  McpApiKey:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+
+Resources:
+  McpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Runtime: python3.14
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 30
+      Environment:
+        Variables:
+          DISCORD_BOT_TOKEN: !Ref DiscordBotToken
+          MCP_API_KEY: !Ref McpApiKey
+      FunctionUrlConfig:
+        AuthType: NONE # 認証はアプリ内の API キーで行う
+
+Outputs:
+  McpUrl:
+    Value: !Sub "${McpFunctionUrl.FunctionUrl}mcp"
