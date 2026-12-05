@@ -43,7 +43,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ap-northeast-2
+          aws-region: ap-northeast-3
           mask-aws-account-id: true
       - name: Deploy
         shell: bash # pipefail を有効にする
@@ -56,7 +56,7 @@ jobs:
         run: |
           sam deploy \
             --stack-name discord-claude-connector \
-            --region ap-northeast-2 \
+            --region ap-northeast-3 \
             --s3-bucket "$ARTIFACT_BUCKET" \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \

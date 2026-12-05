@@ -19,11 +19,11 @@ AWS Lambda (Python 3.14) で動く、claude.ai のカスタムコネクタ用 Di
 
 ## 2. デプロイ (GitHub Actions)
 
-`main` への push (コードの変更時) か、Actions 画面の手動実行で、ソウルリージョン (ap-northeast-2)にデプロイします。
+`main` への push (コードの変更時) か、Actions 画面の手動実行で、大阪リージョン (ap-northeast-3)にデプロイします。
 
 ### 初回だけ: AWS 側の準備
 
-AWS コンソール (ソウルリージョン (ap-northeast-2)) の CloudFormation で `infra/github-oidc.yaml` からスタックを作ります。
+AWS コンソール (大阪リージョン (ap-northeast-3)) の CloudFormation で `infra/github-oidc.yaml` からスタックを作ります。
 スタック名は `discord-claude-connector-bootstrap` など、`discord-claude-connector` 以外にしてください。
 GitHub の OIDC プロバイダが登録済みのアカウントでは `CreateOidcProvider` を `false` にします。
 
