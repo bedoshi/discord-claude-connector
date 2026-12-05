@@ -11,6 +11,13 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 32
+  LambdaRoleArn:
+    Type: String
+    Default: ""
+    Description: Existing execution role. Leave empty to let SAM create one.
+
+Conditions:
+  HasRole: !Not [!Equals [!Ref LambdaRoleArn, ""]]
 
 Resources:
   McpFunction:
@@ -22,6 +29,7 @@ Resources:
       Architectures: [arm64]
       MemorySize: 512
       Timeout: 30
+      Role: !If [HasRole, !Ref LambdaRoleArn, !Ref "AWS::NoValue"]
       Environment:
         Variables:
           DISCORD_BOT_TOKEN: !Ref DiscordBotToken

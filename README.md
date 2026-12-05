@@ -17,18 +17,35 @@ AWS Lambda (Python 3.14) で動く、claude.ai のカスタムコネクタ用 Di
    View Channels, Read Message History, Send Messages, Send Messages in Threads,
    Create Public Threads, Attach Files
 
-## 2. デプロイ
+## 2. デプロイ (GitHub Actions)
 
-必要なもの: AWS CLI (認証設定済み)、SAM CLI、Docker。
+`main` への push (コードの変更時) か、Actions 画面の手動実行で、ソウルリージョン (ap-northeast-2)にデプロイします。
 
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(32))"  # API キーを作る
-sam build --use-container
-sam deploy --guided
-```
+### 初回だけ: AWS 側の準備
 
-`DiscordBotToken` と `McpApiKey` を聞かれます。出力の `McpUrl` が接続先です。
-Windows では `--use-container` が必要です (付けないと依存の `pywin32` の解決に失敗します)。
+AWS コンソール (ソウルリージョン (ap-northeast-2)) の CloudFormation で `infra/github-oidc.yaml` からスタックを作ります。
+スタック名は `discord-claude-connector-bootstrap` など、`discord-claude-connector` 以外にしてください。
+GitHub の OIDC プロバイダが登録済みのアカウントでは `CreateOidcProvider` を `false` にします。
+
+### 初回だけ: GitHub 側の準備
+
+1. Settings → Environments で `production` を作り、Deployment branches and tags を `main` だけにする
+2. その Environment の **Secrets** (Variables ではない) に次を登録する
+
+| 名前 | 値 |
+|---|---|
+| `DISCORD_BOT_TOKEN` | Discord の Bot トークン |
+| `MCP_API_KEY` | `python -c "import secrets; print(secrets.token_urlsafe(32))"` の出力 |
+| `AWS_DEPLOY_ROLE_ARN` | スタック出力の `DeployRoleArn` |
+| `LAMBDA_ROLE_ARN` | スタック出力の `LambdaRoleArn` |
+| `ARTIFACT_BUCKET` | スタック出力の `ArtifactBucketName` |
+
+値に空白は含めないでください。
+
+### 接続先 URL
+
+Actions のログは公開されるので URL は伏せています。AWS コンソールの CloudFormation で
+`discord-claude-connector` スタックの出力 `McpUrl` を確認してください。
 
 ## 3. claude.ai に接続
 
